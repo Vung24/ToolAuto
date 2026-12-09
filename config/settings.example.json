@@ -1,0 +1,48 @@
+{
+  "facebook": {
+    "asset_id": "1379507415255447",
+    "page_name": "MIN 김지유",
+    "daily_post_time": "21:00",
+    "max_schedule_days_ahead": 28,
+    "browser_channel": "chrome",
+    "profile_dir": "data/fb_profile"
+  },
+  "video": {
+    "target_duration_sec": 600,
+    "hook_clip_sec": 1.1,
+    "hook_count": 3,
+    "aspect_ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "crf": 21,
+    "preset": "veryfast",
+    "cleanup_temp_work": true
+  },
+  "thumbnail": {
+    "enabled": true,
+    "source": "auto",
+    "style": "vivid",
+    "duration_sec": 0.8,
+    "zoom_effect": true
+  },
+  "capcut": {
+    "enabled": true,
+    "drafts_root": "C:/Users/Laptop/AppData/Local/CapCut/User Data/Projects/com.lveditor.draft",
+    "template_draft": "SonMistine_20261104"
+  },
+  "google_sheet": {
+    "url": "",
+    "webhook_url": "",
+    "default_batch_size": 10
+  },
+  "dubbing": {
+    "mode": "auto_en",
+    "voice": "vi-VN-HoaiMyNeural",
+    "voice_rate": "+5%",
+    "voice_volume": 1.05,
+    "orig_audio_volume": 0.22,
+    "burn_subtitles": true,
+    "translate_title": true,
+    "whisper_fallback": false
+  }
+}

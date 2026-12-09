@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+/data/*
+!/data/models/
+/work/
+/output/
+/config/settings.json

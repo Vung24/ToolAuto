@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToolsAuto Studio — Google Sheet → YouTube → CapCut → Facebook</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2300d4aa'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='30' fill='%23041312'>TA</text></svg>" />
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #111824;
+      --surface-2: #172131;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(0, 212, 170, 0.45);
+      --text: #eef3f9;
+      --muted: #8b9bb4;
+      --accent: #00d4aa;
+      --accent-2: #3b82f6;
+      --gold: #f5b841;
+      --danger: #f45b69;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(0, 212, 170, 0.09), transparent 36%),
+                  radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.09), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 13, 20, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #00d4aa, #3b82f6);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 17px; color: #061018;
+      box-shadow: 0 6px 20px rgba(0, 212, 170, 0.25);
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
+    .brand small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    .header-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.err { background: var(--danger); }
+
+    button, a.btn-link {
+      font-family: inherit; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+      transition: all 0.16s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:hover, a.btn-link:hover { border-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4aa, #08b39a);
+      color: #041312; border: none;
+      box-shadow: 0 8px 22px rgba(0, 212, 170, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-danger {
+      background: rgba(244, 91, 105, 0.14);
+      border-color: rgba(244, 91, 105, 0.35);
+      color: #ff8e99;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    main {
+      max-width: 1460px; margin: 0 auto; padding: 22px 24px 36px;
+      display: grid; grid-template-columns: 495px 1fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+    }
+    .card-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .src-tabs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      background: #0a0f18; border: 1px solid var(--border);
+      border-radius: 11px; padding: 4px; margin-bottom: 14px;
+    }
+    .src-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 6px; border-radius: 8px; font-size: 12.2px;
+    }
+    .dub-inspect-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      background: #0b121e; border: 1px solid var(--border); font-size: 12.2px;
+      display: none;
+    }
+    .dub-inspect-box.en { border-color: rgba(0, 212, 170, 0.45); background: rgba(0, 212, 170, 0.06); }
+    .dub-inspect-box.non-en { border-color: rgba(245, 184, 65, 0.4); background: rgba(245, 184, 65, 0.06); }
+    .dub-jobs-list {
+      margin-top: 12px; display: flex; flex-direction: column; gap: 8px;
+      max-height: 280px; overflow-y: auto;
+    }
+    .dub-card {
+      padding: 10px 11px; border-radius: 10px; background: #0c121c;
+      border: 1px solid var(--border); font-size: 12.2px;
+    }
+    .dub-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;
+    }
+    .dub-card-links {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px;
+    }
+    .src-tab.active {
+      background: var(--surface-2); color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    }
+
+    label.field-label {
+      display: block; font-size: 12.5px; font-weight: 600;
+      color: var(--muted); margin: 13px 0 6px;
+    }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; background: #0b111b; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px;
+      font-family: inherit; font-size: 13px; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--border-hi); }
+    textarea { resize: vertical; line-height: 1.5; }
+
+    .sheet-bar {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center;
+    }
+    .webhook-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: #0b121e; border: 1px solid var(--border); font-size: 12px;
+    }
+    .webhook-bar.ready { border-color: rgba(0, 212, 170, 0.35); background: rgba(0, 212, 170, 0.06); }
+    .webhook-bar.warn { border-color: rgba(245, 184, 65, 0.35); background: rgba(245, 184, 65, 0.06); }
+    .steps-ol { margin: 8px 0 12px; padding-left: 20px; font-size: 12.8px; line-height: 1.65; color: #d6e2f0; }
+    .steps-ol li { margin-bottom: 4px; }
+    .script-box {
+      width: 100%; height: 175px; font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 11.5px; background: #070a10; color: #b7f5e5;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; resize: vertical;
+    }
+    .sheet-summary {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 10px 0 8px; font-size: 12px; color: var(--muted);
+    }
+    .sheet-list {
+      border: 1px solid var(--border); border-radius: 11px; background: #0a0f18;
+      max-height: 235px; overflow-y: auto; padding: 6px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .sheet-row {
+      display: grid; grid-template-columns: 20px 62px 1fr auto;
+      gap: 9px; align-items: center;
+      padding: 6px 8px; border-radius: 8px; background: #101723;
+      border: 1px solid transparent; font-size: 12.2px;
+    }
+    .sheet-row:hover { border-color: rgba(255,255,255,0.12); }
+    .sheet-row.done { opacity: 0.52; }
+    .sheet-row img { width: 62px; height: 36px; object-fit: cover; border-radius: 5px; background: #1d283a; }
+    .sheet-row .stitle {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;
+    }
+    .sheet-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-card {
+      background: #0c121c; border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .mode-card.active {
+      border-color: var(--accent); background: rgba(0, 212, 170, 0.08);
+      box-shadow: 0 0 0 1px rgba(0, 212, 170, 0.25) inset;
+    }
+    .mode-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .mode-card span { font-size: 11.5px; color: var(--muted); line-height: 1.35; display: block; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .switches {
+      display: flex; flex-direction: column; gap: 8px; margin-top: 12px;
+      padding: 11px 12px; border-radius: 11px; background: #0c121c; border: 1px solid var(--border);
+    }
+    .sw-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.8px; cursor: pointer; }
+    .sw-row input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 14px; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .stat .num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .stat .lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .runner-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 15px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(0, 212, 170, 0.13), rgba(59, 130, 246, 0.13));
+      border: 1px solid rgba(0, 212, 170, 0.35); margin-bottom: 14px; font-size: 13px;
+    }
+    .runner-banner.active { display: flex; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 6px 11px; font-size: 12px; border-radius: 8px;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+    }
+    .tab.active { background: var(--surface-2); color: var(--text); border-color: rgba(255,255,255,0.22); }
+
+    .job-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+    .job-card {
+      display: grid; grid-template-columns: 122px 1fr auto; gap: 14px; align-items: center;
+      padding: 11px 13px; border-radius: 12px; background: #0c121c; border: 1px solid var(--border);
+    }
+    .job-thumb { width: 122px; height: 69px; border-radius: 8px; object-fit: cover; background: #1a2433; }
+    .job-title { font-size: 13.5px; font-weight: 650; line-height: 1.35; margin-bottom: 6px; }
+    .job-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tag {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .tag.new { background: rgba(0,212,170,0.12); color: #5ef5d3; }
+    .tag.done, .tag.scheduled { background: rgba(0,212,170,0.16); color: #5ef5d3; border-color: rgba(0,212,170,0.35); font-weight: 600; }
+    .tag.sheet-ok { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+    .tag.rendered { background: rgba(59,130,246,0.16); color: #93c5fd; border-color: rgba(59,130,246,0.3); }
+    .tag.rendering { background: rgba(245,184,65,0.16); color: #fcd34d; border-color: rgba(245,184,65,0.35); }
+    .tag.queued { background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    .tag.failed { background: rgba(244,91,105,0.16); color: #fda4af; border-color: rgba(244,91,105,0.35); }
+    .tag.slot { background: rgba(245,184,65,0.12); color: #fde68a; }
+    .job-err { color: #fda4af; font-size: 11.5px; margin-top: 5px; }
+    .job-btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+    .log-box {
+      margin-top: 16px; background: #070a10; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 12px; color: #a9bbd4; height: 185px; overflow-y: auto; line-height: 1.55; white-space: pre-wrap;
+    }
+
+    details { margin-top: 11px; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; background: #0c121c; }
+    summary { cursor: pointer; font-size: 12.2px; font-weight: 600; color: var(--muted); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; place-items: center; z-index: 50; padding: 20px; }
+    .modal-bg.open { display: grid; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(560px, 96vw); max-height: 90vh; overflow-y: auto; }
+    .modal.wide { width: min(1040px, 96vw); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; padding: 11px 16px; border-radius: 10px;
+      background: #132c28; border: 1px solid rgba(0,212,170,0.45); color: #b7ffef;
+      font-size: 13px; display: none; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">TA</div>
+      <div>
+        <h1>ToolsAuto Studio</h1>
+        <small>Google Sheet → YouTube → Cắt tự động → CapCut 9.9 → Lịch Fanpage hàng ngày</small>
+      </div>
+    </div>
+    <div class="header-pills">
+      <div class="pill" id="pillPage">Fanpage: <strong>...</strong></div>
+      <div class="pill" id="pillSlot">Slot tiếp: <strong>...</strong></div>
+      <div class="pill" id="pillFb"><span class="dot" id="fbDot"></span><span id="fbText">Đang kiểm tra...</span></div>
+      <button class="btn-sm" onclick="triggerFbLogin()">Đăng nhập FB</button>
+      <button class="btn-sm" onclick="openSettings()">⚙ Cài đặt</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Source Selector (Google Sheet, Manual Links, OR Standalone Sub Mỹ -> Việt + Voice) -->
+    <section class="card">
+      <div class="src-tabs">
+        <button class="src-tab active" id="tabSheet" onclick="switchSource('sheet')">📊 Google Sheet</button>
+        <button class="src-tab" id="tabManual" onclick="switchSource('manual')">✏️ Dán link</button>
+        <button class="src-tab" id="tabDub" onclick="switchSource('dub')">🎙️ Sub Mỹ → Việt</button>
+      </div>
+
+      <!-- TAB 1: GOOGLE SHEET -->
+      <div id="panelSheet">
+        <div class="sheet-bar">
+          <input type="text" id="sheetUrlInput" placeholder="Dán link Google Sheet..." />
+          <button class="btn-sm" onclick="loadSheetPreview()" id="btnReloadSheet">↻ Tải</button>
+          <a class="btn-link btn-sm" id="btnOpenSheet" href="#" target="_blank" title="Mở Google Sheet để ghi thêm link">Mở ↗</a>
+        </div>
+
+        <div class="webhook-bar warn" id="webhookBar">
+          <span id="webhookStatusText">⚠ Chưa bật tự đánh tích ☑ cột 'đã xong' trên Sheet</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn-sm" id="btnSyncDoneSheet" onclick="syncDoneToSheet()" style="display:none;" title="Đánh tích ☑ lên Google Sheet cho các video đã xong">☑ Đồng bộ tích</button>
+            <button class="btn-sm" id="btnSetupWebhook" onclick="openWebhookModal()">⚡ Cài tự tích Sheet</button>
+          </div>
+        </div>
+
+        <div class="sheet-summary">
+          <span id="sheetStats">Đang kết nối Google Sheet...</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="muted">Lấy nhanh:</span>
+            <input type="number" id="sheetBatchLimit" value="10" min="1" max="50" style="width:62px; padding:4px 8px; font-size:12px;" />
+          </div>
+        </div>
+
+        <div class="sheet-list" id="sheetList">
+          <div class="muted" style="padding:24px; text-align:center;">Đang tải danh sách video từ Google Sheet...</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANUAL PASTE -->
+      <div id="panelManual" style="display:none;">
+        <div class="card-head" style="margin-bottom:8px;">
+          <span class="muted">Mỗi dòng 1 link YouTube (có thể kèm <code>| Tiêu đề</code>)</span>
+          <span class="muted" id="linkCount">0 link</span>
+        </div>
+        <textarea id="linksInput" rows="8" placeholder="https://www.youtube.com/watch?v=5LgdjE24jeU&#10;https://www.youtube.com/watch?v=0zVtXQE4hIo | Tiêu đề tùy chỉnh"></textarea>
+      </div>
+
+      <!-- TAB 3: STANDALONE SUB MỸ -> SUB VIỆT + VOICE -->
+      <div id="panelDub" style="display:none;">
+        <p class="muted" style="margin:0 0 10px; line-height:1.45;">
+          Dán link YouTube có <strong>sub Mỹ (EN)</strong> để tự động dịch sang <strong>sub Việt (.vi.srt + gắn cứng lên video)</strong> và lồng <strong>giọng đọc AI tiếng Việt</strong>. Video thành phẩm lưu tại <code>output\dubbed\</code>.
+        </p>
+        <div class="sheet-bar" style="grid-template-columns: 1fr auto;">
+          <input type="text" id="dubUrlInput" placeholder="https://www.youtube.com/watch?v=..." />
+          <button class="btn-sm" id="btnInspectDub" onclick="inspectDubUrl()">🔍 Kiểm tra Sub</button>
+        </div>
+
+        <div class="dub-inspect-box" id="dubInspectBox"></div>
+
+        <div class="row-2" style="margin-top:10px;">
+          <div>
+            <label class="field-label" style="margin-top:0">Chế độ nhận diện</label>
+            <select id="dubStandaloneMode">
+              <option value="auto_en" selected>Tự động nếu link Sub Mỹ (EN)</option>
+              <option value="always">Luôn chuyển Sub Việt + Voice</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" style="margin-top:0">Giọng đọc tiếng Việt</label>
+            <select id="dubStandaloneVoice">
+              <option value="vi-VN-HoaiMyNeural" selected>Hoài My (Nữ - Tự nhiên)</option>
+              <option value="vi-VN-NamMinhNeural">Nam Minh (Nam - Trầm ấm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2" style="margin-top:9px;">
+          <div>
+            <label class="field-label" style="margin-top:0">Tốc độ giọng đọc</label>
+            <select id="dubStandaloneRate">
+              <option value="+0%">+0% (Chuẩn vừa)</option>
+              <option value="+5%" selected>+5% (Tự nhiên)</option>
+              <option value="+12%">+12% (Nhanh gọn)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" style="margin-top:0">Âm lượng tiếng gốc</label>
+            <select id="dubStandaloneOrigVol">
+              <option value="0">0% (Tắt tiếng gốc)</option>
+              <option value="0.22" selected>22% (Giữ nhạc/nền nhẹ)</option>
+              <option value="0.4">40% (Giữ nền rõ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="switches" style="margin-top:10px;">
+          <label class="sw-row">
+            <span>🔥 Ghép cứng phụ đề tiếng Việt lên video (Burn Sub)</span>
+            <input type="checkbox" id="dubStandaloneBurn" checked />
+          </label>
+          <label class="sw-row">
+            <span>🇻🇳 Tự dịch tiêu đề tiếng Anh → tiếng Việt</span>
+            <input type="checkbox" id="dubStandaloneTranslateTitle" checked />
+          </label>
+          <label class="sw-row">
+            <span>🎧 Dùng Whisper tách lời nếu video không có sẵn sub</span>
+            <input type="checkbox" id="dubStandaloneWhisper" />
+          </label>
+        </div>
+
+        <div class="actions" style="grid-template-columns:1fr; margin-top:12px;">
+          <button class="btn-primary" id="btnStartDub" onclick="startStandaloneDub()">🎙️ Chuyển Sub Mỹ → Sub Việt & Thêm Voice ngay</button>
+        </div>
+
+        <label class="field-label" style="margin-top:14px;">Lịch sử chuyển Sub Việt + Voice</label>
+        <div class="dub-jobs-list" id="dubJobsList">
+          <div class="muted" style="padding:14px; text-align:center;">Chưa có video nào được chuyển đổi.</div>
+        </div>
+      </div>
+
+      <div id="queueCutControls">
+
+      <label class="field-label">Chế độ cắt video</label>
+      <div class="mode-grid">
+        <div class="mode-card active" id="modeSingle" onclick="selectMode('single_10min')">
+          <strong>🎬 1 Video (~10 phút)</strong>
+          <span>3s hook mở đầu + 5 hồi nối mạch, mỗi link xếp 1 ngày đăng.</span>
+        </div>
+        <div class="mode-card" id="modeSeries" onclick="selectMode('series_5parts')">
+          <strong>🎞️ Chuỗi 5 Tập (3–5p/tập)</strong>
+          <span>Chia video 1–2h thành 5 cảm xúc, nối lịch 5 ngày liên tiếp.</span>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top: 11px;">
+        <div>
+          <label class="field-label" style="margin-top:0">Khung hình</label>
+          <select id="aspectRatio">
+            <option value="16:9" selected>16:9 Ngang (Full HD Facebook)</option>
+            <option value="9:16">9:16 Dọc (Reels / Shorts)</option>
+          </select>
+        </div>
+        <div id="targetMinWrap">
+          <label class="field-label" style="margin-top:0">Thời lượng mục tiêu (phút)</label>
+          <input type="number" id="targetMinutes" value="10" min="3" max="30" />
+        </div>
+      </div>
+
+      <div class="switches">
+        <label class="sw-row">
+          <span>✨ Tạo & chèn ảnh Thumb nổi bật vào đầu video</span>
+          <input type="checkbox" id="optThumb" checked onchange="toggleThumbOptions()" />
+        </label>
+        <div id="thumbOptionsWrap" class="row-3" style="margin-top:2px; padding-top:6px; border-top:1px solid var(--border);">
+          <div>
+            <label class="field-label" style="margin:0 0 4px; font-size:11px;">Nguồn thumb</label>
+            <select id="thumbSource" style="padding:7px 8px; font-size:12px;">
+              <option value="auto" selected>Tự động thông minh</option>
+              <option value="best_frame">Quét cảnh đẹp nhất</option>
+              <option value="youtube_thumb">Thumb YouTube/Sheet</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" style="margin:0 0 4px; font-size:11px;">Màu nổi bật</label>
+            <select id="thumbStyle" style="padding:7px 8px; font-size:12px;">
+              <option value="vivid" selected>Rực rỡ thu hút</option>
+              <option value="warm_glow">Ấm áp / Lửa trại</option>
+              <option value="clean">Sắc nét tự nhiên</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" style="margin:0 0 4px; font-size:11px;">Hiện đầu video</label>
+            <select id="thumbDuration" style="padding:7px 8px; font-size:12px;">
+              <option value="0.4">0.4s (Chớp nhanh)</option>
+              <option value="0.8" selected>0.8s (Zoom mượt)</option>
+              <option value="1.5">1.5s (Hiện rõ)</option>
+            </select>
+          </div>
+        </div>
+        <div style="padding-top:6px; border-top:1px solid var(--border);">
+          <label class="field-label" style="margin:0 0 5px; color:var(--text);">🇺🇸→🇻🇳 Nếu link Sub Mỹ: chuyển Sub Việt & thêm Voice</label>
+          <select id="optDubMode" style="padding:7px 8px; font-size:12.2px;" onchange="toggleDubOptions()">
+            <option value="auto_en" selected>Tự động nếu link có Sub Mỹ (EN) → Sub Việt + Voice</option>
+            <option value="always">Luôn chuyển Sub Việt + Voice cho mọi link</option>
+            <option value="off">Tắt — xuất không text, giữ 100% âm thanh gốc</option>
+          </select>
+          <div id="dubOptionsWrap" style="margin-top:7px;">
+            <div class="row-3">
+              <div>
+                <label class="field-label" style="margin:0 0 3px; font-size:11px;">Giọng Việt</label>
+                <select id="optDubVoice" style="padding:6px 7px; font-size:11.8px;">
+                  <option value="vi-VN-HoaiMyNeural" selected>Hoài My (Nữ)</option>
+                  <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" style="margin:0 0 3px; font-size:11px;">Tốc độ</label>
+                <select id="optDubRate" style="padding:6px 7px; font-size:11.8px;">
+                  <option value="+0%">+0%</option>
+                  <option value="+5%" selected>+5%</option>
+                  <option value="+12%">+12%</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" style="margin:0 0 3px; font-size:11px;">Âm gốc</label>
+                <select id="optDubOrigVol" style="padding:6px 7px; font-size:11.8px;">
+                  <option value="0">0% (Tắt)</option>
+                  <option value="0.22" selected>22% (Nhẹ)</option>
+                  <option value="0.4">40% (Rõ)</option>
+                </select>
+              </div>
+            </div>
+            <label class="sw-row" style="margin-top:7px; font-size:12px;">
+              <span>Ghép cứng phụ đề tiếng Việt lên video (Burn Sub)</span>
+              <input type="checkbox" id="optDubBurn" checked />
+            </label>
+          </div>
+        </div>
+        <label class="sw-row">
+          <span>Tự tạo dự án sạch + ảnh bìa trong CapCut 9.9 PC</span>
+          <input type="checkbox" id="optCapcut" checked />
+        </label>
+        <label class="sw-row">
+          <span>Tự lên lịch Fanpage (mỗi ngày 1 bài lúc <strong id="lblPostTime">21:00</strong>)</span>
+          <input type="checkbox" id="optSchedule" checked />
+        </label>
+      </div>
+
+      <details>
+        <summary>📝 Chỉnh sửa kịch bản prompt 5 tập (tùy chọn)</summary>
+        <textarea id="promptBox" rows="6" style="margin-top: 9px; font-size: 12px;"></textarea>
+      </details>
+
+      <!-- Action buttons adapt to active source tab -->
+      <div id="sheetActions" class="actions">
+        <button class="btn-primary" onclick="importFromSheet(true)">▶ Lấy video từ Sheet & Chạy ngay</button>
+        <button onclick="importFromSheet(false)">+ Chỉ đưa vào hàng đợi</button>
+      </div>
+      <div id="manualActions" class="actions" style="display:none;">
+        <button class="btn-primary" onclick="addLinks(true)">▶ Thêm & Chạy tự động ngay</button>
+        <button onclick="addLinks(false)">+ Chỉ thêm hàng đợi</button>
+      </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Stats, Queue & Live Logs -->
+    <section>
+      <div class="stats-bar">
+        <div class="stat"><div class="num" id="stQueued">0</div><div class="lbl">Đang chờ dựng</div></div>
+        <div class="stat"><div class="num" id="stReady" style="color:#93c5fd">0</div><div class="lbl">Chờ lên lịch</div></div>
+        <div class="stat"><div class="num" id="stScheduled" style="color:var(--accent)">0</div><div class="lbl">✓ Đã xong & hẹn FB</div></div>
+        <div class="stat"><div class="num" id="stFailed" style="color:#fda4af">0</div><div class="lbl">Cần xem lại</div></div>
+      </div>
+
+      <div class="runner-banner" id="runnerBanner">
+        <div>
+          <strong style="color:var(--accent)">● Đang chạy tự động</strong>
+          <span id="runnerDetail" style="margin-left:8px; color:var(--text)"></span>
+        </div>
+        <button class="btn-sm btn-danger" onclick="stopRunner()">■ Dừng sau bước này</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Hàng đợi & Lịch đăng từng ngày</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="tabs">
+              <button class="tab active" data-filter="all" onclick="setFilter('all', this)">Tất cả</button>
+              <button class="tab" data-filter="pending" onclick="setFilter('pending', this)">Chưa đăng</button>
+              <button class="tab" data-filter="done" onclick="setFilter('done', this)">✓ Đã xong</button>
+              <button class="tab" data-filter="failed" onclick="setFilter('failed', this)">Lỗi</button>
+            </div>
+            <button class="btn-primary btn-sm" id="btnStartQueue" onclick="startRunner()">▶ Chạy hàng đợi</button>
+          </div>
+        </div>
+
+        <div class="job-list" id="jobList">
+          <div class="muted" style="padding: 28px; text-align:center;">Đang tải hàng đợi...</div>
+        </div>
+
+        <label class="field-label" style="margin-top:16px">Nhật ký xử lý trực tiếp</label>
+        <div class="log-box" id="logBox">Sẵn sàng đồng bộ từ Google Sheet hoặc nhận link YouTube...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <div class="card-head">
+        <h2>⚙ Cài đặt Google Sheet, Fanpage & Xuất video</h2>
+        <button class="btn-sm" onclick="closeModal('settingsModal')">Đóng</button>
+      </div>
+      <label class="field-label">Link Google Sheet chứa danh sách video</label>
+      <input type="text" id="setSheetUrl" />
+      <label class="field-label">Webhook ghi dấu tích Sheet (Apps Script Web App <code>/exec</code>)</label>
+      <div style="display:grid; grid-template-columns:1fr auto; gap:8px;">
+        <input type="text" id="setWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button class="btn-sm" onclick="closeModal('settingsModal'); openWebhookModal();">⚡ Hướng dẫn</button>
+      </div>
+      <label class="field-label">Link Meta Business Suite hoặc Asset ID Fanpage</label>
+      <input type="text" id="setAssetId" />
+      <label class="field-label">Tên hiển thị Fanpage</label>
+      <input type="text" id="setPageName" />
+      <div class="row-2">
+        <div>
+          <label class="field-label">Giờ đăng hàng ngày (HH:MM)</label>
+          <input type="text" id="setPostTime" placeholder="21:00" />
+        </div>
+        <div>
+          <label class="field-label">Chất lượng nén CRF (18=siêu nét, 22=nhẹ)</label>
+          <input type="number" id="setCrf" min="16" max="28" />
+        </div>
+      </div>
+      <div class="switches">
+        <label class="sw-row">
+          <span>Mặc định tạo & chèn Thumb nổi bật vào đầu video</span>
+          <input type="checkbox" id="setThumbEnabled" />
+        </label>
+        <label class="sw-row">
+          <span>Hiệu ứng zoom nhẹ (Ken Burns) trên clip Thumb mở đầu</span>
+          <input type="checkbox" id="setThumbZoom" />
+        </label>
+        <label class="sw-row">
+          <span>Mặc định tạo dự án trong CapCut 9.9 PC</span>
+          <input type="checkbox" id="setCapcut" />
+        </label>
+      </div>
+      <div class="row-3" style="margin-top:10px;">
+        <div>
+          <label class="field-label" style="margin-top:0">Nguồn Thumb mặc định</label>
+          <select id="setThumbSource">
+            <option value="auto">Tự động thông minh</option>
+            <option value="best_frame">Quét cảnh đẹp nhất</option>
+            <option value="youtube_thumb">Thumb YouTube/Sheet</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0">Phong cách màu</label>
+          <select id="setThumbStyle">
+            <option value="vivid">Rực rỡ thu hút</option>
+            <option value="warm_glow">Ấm áp / Lửa trại</option>
+            <option value="clean">Sắc nét tự nhiên</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0">Thời lượng Thumb (s)</label>
+          <input type="number" id="setThumbDur" min="0.2" max="3.0" step="0.1" />
+        </div>
+      </div>
+      <label class="field-label" style="margin-top:14px; color:var(--text);">🇺🇸→🇻🇳 Mặc định Sub Mỹ → Sub Việt + Voice</label>
+      <div class="row-3">
+        <div>
+          <label class="field-label" style="margin-top:0">Chế độ</label>
+          <select id="setDubMode">
+            <option value="auto_en">Tự động nếu Sub Mỹ</option>
+            <option value="always">Luôn chuyển</option>
+            <option value="off">Tắt</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0">Giọng Việt</label>
+          <select id="setDubVoice">
+            <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+            <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0">Âm gốc (0-1)</label>
+          <input type="number" id="setDubOrigVol" min="0" max="1" step="0.05" />
+        </div>
+      </div>
+      <div class="switches" style="margin-top:8px;">
+        <label class="sw-row">
+          <span>Mặc định ghép cứng phụ đề tiếng Việt lên video</span>
+          <input type="checkbox" id="setDubBurn" />
+        </label>
+        <label class="sw-row">
+          <span>Tự dịch tiêu đề tiếng Anh → tiếng Việt</span>
+          <input type="checkbox" id="setDubTranslateTitle" />
+        </label>
+        <label class="sw-row">
+          <span>Dùng Whisper tách lời khi video không có sẵn sub</span>
+          <input type="checkbox" id="setDubWhisper" />
+        </label>
+      </div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+        <button onclick="closeModal('settingsModal')">Hủy</button>
+        <button class="btn-primary" onclick="saveSettings()">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheet Webhook Setup Modal -->
+  <div class="modal-bg" id="webhookModal" onclick="if(event.target===this) closeModal('webhookModal')">
+    <div class="modal" style="width: min(680px, 96vw);">
+      <div class="card-head">
+        <h2>☑ Cài đặt tự tạo cột & đánh tích lên Google Sheet (30 giây)</h2>
+        <button class="btn-sm" onclick="closeModal('webhookModal')">Đóng</button>
+      </div>
+      <p class="muted" style="margin-top:0; line-height:1.5;">
+        Khi cài xong 1 lần duy nhất, mỗi khi video cắt xong và hẹn lịch đăng Facebook thành công, tool sẽ tự động tạo cột <strong>đã xong</strong> (ô tích Checkbox ☑) + cột <strong>lịch đăng FB</strong> và tích vào đúng dòng video đó — lần sau sẽ tự bỏ qua không bao giờ lấy trùng!
+      </p>
+      <ol class="steps-ol">
+        <li>Mở <a id="whSheetLink" href="#" target="_blank" style="color:var(--accent);">Google Sheet của bạn ↗</a> → chọn menu <strong>Tiện ích mở rộng</strong> → <strong>Apps Script</strong>.</li>
+        <li>Xóa hết code mẫu cũ, bấm nút <strong>📋 Copy code Apps Script</strong> bên dưới rồi dán vào → nhấn <strong>Ctrl+S</strong> để lưu.</li>
+        <li>Bấm <strong>Triển khai (Deploy)</strong> góc trên phải → <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
+        <li>Chọn biểu tượng bánh răng → <strong>Ứng dụng web (Web app)</strong>: Thực thi dưới dạng <strong>Tôi (Me)</strong>, Người có quyền truy cập chọn <strong>Bất kỳ ai (Anyone)</strong> → bấm <strong>Triển khai</strong> & cấp quyền.</li>
+        <li>Copy đường link Web App (dạng <code>https://script.google.com/macros/s/.../exec</code>) dán vào ô dưới đây rồi bấm <strong>Lưu & Test tạo cột tích</strong>!</li>
+      </ol>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span class="muted" style="font-weight:600;">Mã Apps Script (đã cấu hình sẵn):</span>
+        <button class="btn-sm" onclick="copyAppsScript()">📋 Copy code Apps Script</button>
+      </div>
+      <textarea id="appsScriptCode" class="script-box" readonly>Đang tải mã Apps Script...</textarea>
+
+      <label class="field-label">Dán link Web App (<code>.../exec</code>) vào đây</label>
+      <input type="text" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+
+      <div id="webhookTestMsg" class="muted" style="margin-top:8px; min-height:18px;"></div>
+
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:9px; flex-wrap:wrap;">
+        <button onclick="closeModal('webhookModal')">Đóng</button>
+        <button onclick="syncDoneToSheet()">☑ Đồng bộ tích các video đã xong</button>
+        <button class="btn-primary" id="btnTestWebhook" onclick="testAndSaveWebhook()">✓ Lưu & Test tạo cột tích</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proof Screenshot Modal -->
+  <div class="modal-bg" id="proofModal" onclick="if(event.target===this) closeModal('proofModal')">
+    <div class="modal wide">
+      <div class="card-head">
+        <h2 id="proofModalTitle">📸 Ảnh chụp xác nhận lên lịch Meta Business Suite</h2>
+        <button class="btn-sm" onclick="closeModal('proofModal')">Đóng</button>
+      </div>
+      <div style="text-align:center;">
+        <img id="proofImg" style="max-width:100%; max-height:76vh; border-radius:10px; border:1px solid var(--border); object-fit:contain;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentSource = "sheet";
+    let currentMode = "single_10min";
+    let currentFilter = "all";
+    let lastState = null;
+    let initialized = false;
+    let sheetRows = [];
+    let selectedSheetIds = new Set();
+
+    const STATUS_VN = {
+      new: "Mới",
+      queued: "Đang chờ",
+      rendering: "Đang dựng",
+      rendered: "Chờ lên lịch",
+      split_done: "Đã tách 5 tập",
+      done: "✓ Đã xong",
+      scheduled: "✓ Đã xong",
+      failed: "Lỗi",
+    };
+
+    function isDoneStatus(st) {
+      return st === "done" || st === "scheduled";
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isErr ? "#36141b" : "#132c28";
+      el.style.borderColor = isErr ? "rgba(244,91,105,0.5)" : "rgba(0,212,170,0.45)";
+      el.style.color = isErr ? "#ffc2c8" : "#b7ffef";
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4000);
+    }
+
+    function switchSource(src) {
+      currentSource = src;
+      document.getElementById("tabSheet").classList.toggle("active", src === "sheet");
+      document.getElementById("tabManual").classList.toggle("active", src === "manual");
+      document.getElementById("tabDub").classList.toggle("active", src === "dub");
+      document.getElementById("panelSheet").style.display = src === "sheet" ? "block" : "none";
+      document.getElementById("panelManual").style.display = src === "manual" ? "block" : "none";
+      document.getElementById("panelDub").style.display = src === "dub" ? "block" : "none";
+      document.getElementById("queueCutControls").style.display = src === "dub" ? "none" : "block";
+      document.getElementById("sheetActions").style.display = src === "sheet" ? "grid" : "none";
+      document.getElementById("manualActions").style.display = src === "manual" ? "grid" : "none";
+      if (src === "dub") refreshDubJobs();
+    }
+
+    function toggleThumbOptions() {
+      const on = document.getElementById("optThumb").checked;
+      document.getElementById("thumbOptionsWrap").style.display = on ? "grid" : "none";
+    }
+
+    function toggleDubOptions() {
+      const mode = document.getElementById("optDubMode").value;
+      document.getElementById("dubOptionsWrap").style.display = mode === "off" ? "none" : "block";
+    }
+
+    function thumbBasename(p) {
+      if (!p) return "";
+      return String(p).replace(/\\/g, "/").split("/").pop() || "";
+    }
+
+    function selectMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeSingle").classList.toggle("active", mode === "single_10min");
+      document.getElementById("modeSeries").classList.toggle("active", mode === "series_5parts");
+      document.getElementById("targetMinWrap").style.opacity = mode === "single_10min" ? "1" : "0.4";
+      document.getElementById("targetMinutes").disabled = mode !== "single_10min";
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      if (lastState) renderJobs(lastState.jobs);
+    }
+
+    document.getElementById("linksInput").addEventListener("input", () => {
+      const lines = document.getElementById("linksInput").value.split(/\r?\n/)
+        .map(s => s.trim()).filter(s => s && !s.startsWith("#"));
+      document.getElementById("linkCount").textContent = `${lines.length} link`;
+    });
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function toggleSheetId(vid, checked) {
+      if (checked) selectedSheetIds.add(vid);
+      else selectedSheetIds.delete(vid);
+      updateSheetButtonLabel();
+    }
+
+    function updateSheetButtonLabel() {
+      const n = selectedSheetIds.size;
+      const lim = parseInt(document.getElementById("sheetBatchLimit").value || "10", 10);
+      const btn = document.querySelector("#sheetActions .btn-primary");
+      btn.textContent = n > 0
+        ? `▶ Lấy ${n} video đã chọn & Chạy ngay`
+        : `▶ Lấy ${lim} video mới từ Sheet & Chạy ngay`;
+    }
+    document.getElementById("sheetBatchLimit").addEventListener("input", updateSheetButtonLabel);
+
+    async function loadSheetPreview() {
+      const url = document.getElementById("sheetUrlInput").value.trim();
+      const listEl = document.getElementById("sheetList");
+      const statsEl = document.getElementById("sheetStats");
+      if (url) document.getElementById("btnOpenSheet").href = url;
+      statsEl.textContent = "Đang đọc dữ liệu mới nhất từ Google Sheet...";
+      try {
+        const res = await fetch("/api/sheets/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sheet_url: url || null }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statsEl.textContent = "Lỗi đọc Sheet";
+          listEl.innerHTML = `<div class="job-err" style="padding:14px;">⚠ ${esc(data.detail || "Không đọc được Google Sheet")}</div>`;
+          return;
+        }
+        sheetRows = data.rows || [];
+        selectedSheetIds.clear();
+        document.getElementById("btnOpenSheet").href = data.sheet_url;
+        updateWebhookBar(!!data.webhook_configured);
+        const doneCnt = data.done_count || 0;
+        statsEl.innerHTML = `Tổng <strong>${data.total_count}</strong> • Mới: <strong style="color:var(--accent)">${data.new_count}</strong> • Đã xong: <strong>${doneCnt}</strong>`;
+        if (!sheetRows.length) {
+          listEl.innerHTML = `<div class="muted" style="padding:18px;text-align:center;">Google Sheet chưa có link YouTube nào.</div>`;
+        } else {
+          listEl.innerHTML = sheetRows.map((r, idx) => {
+            const isNew = r.queue_status === "new";
+            const isDone = isDoneStatus(r.queue_status);
+            const thumb = r.thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(r.video_id)}/default.jpg`;
+            const badge = STATUS_VN[r.queue_status] || r.queue_status;
+            const sheetTick = r.sheet_done ? ` • ☑ Sheet` : "";
+            return `
+              <div class="sheet-row ${isNew ? "" : "done"}">
+                <input type="checkbox" ${isNew ? "" : (isDone ? "checked disabled" : "disabled")} onchange="toggleSheetId('${esc(r.video_id)}', this.checked)" />
+                <img src="${esc(thumb)}" alt="" loading="lazy" />
+                <div style="min-width:0;">
+                  <div class="stitle" title="${esc(r.title || r.url)}">${idx + 1}. ${esc(r.title || r.video_id)}</div>
+                  <div class="muted" style="font-size:11px;">${esc(r.video_id)}${r.scheduled_at ? ` • 📅 ${esc(r.scheduled_at)}` : ""}${sheetTick}</div>
+                </div>
+                <span class="tag ${esc(r.queue_status)}">${esc(badge)}</span>
+              </div>`;
+          }).join("");
+        }
+        updateSheetButtonLabel();
+      } catch (e) {
+        statsEl.textContent = "Lỗi kết nối";
+        listEl.innerHTML = `<div class="job-err" style="padding:14px;">⚠ ${esc(e.message)}</div>`;
+      }
+    }
+
+    async function importFromSheet(startNow) {
+      const url = document.getElementById("sheetUrlInput").value.trim();
+      const lim = parseInt(document.getElementById("sheetBatchLimit").value || "10", 10);
+      const ids = selectedSheetIds.size > 0 ? Array.from(selectedSheetIds) : null;
+      const res = await fetch("/api/sheets/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sheet_url: url || null,
+          limit: lim,
+          video_ids: ids,
+          mode: currentMode,
+          aspect_ratio: document.getElementById("aspectRatio").value,
+          target_minutes: parseInt(document.getElementById("targetMinutes").value || "10", 10),
+          create_capcut: document.getElementById("optCapcut").checked,
+          auto_schedule: document.getElementById("optSchedule").checked,
+          custom_prompt: document.getElementById("promptBox").value,
+          thumb_enabled: document.getElementById("optThumb").checked,
+          thumb_source: document.getElementById("thumbSource").value,
+          thumb_style: document.getElementById("thumbStyle").value,
+          thumb_duration_sec: parseFloat(document.getElementById("thumbDuration").value || "0.8"),
+          dub_mode: document.getElementById("optDubMode").value,
+          dub_voice: document.getElementById("optDubVoice").value,
+          dub_voice_rate: document.getElementById("optDubRate").value,
+          dub_orig_volume: parseFloat(document.getElementById("optDubOrigVol").value || "0.22"),
+          dub_burn_sub: document.getElementById("optDubBurn").checked,
+          start_immediately: startNow,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.detail || "Không thể nhập từ Google Sheet", true); return; }
+      showToast(`Đã lấy ${data.added_count} video mới từ Google Sheet (còn ${data.remaining_new} video mới)` + (startNow ? " và bắt đầu chạy!" : "!"));
+      await refreshState();
+      await loadSheetPreview();
+    }
+
+    function renderJobs(jobs) {
+      const list = document.getElementById("jobList");
+      const filtered = jobs.filter(j => {
+        if (currentFilter === "pending") return ["queued", "rendering", "rendered"].includes(j.status);
+        if (currentFilter === "done" || currentFilter === "scheduled") return isDoneStatus(j.status);
+        if (currentFilter === "failed") return j.status === "failed";
+        return true;
+      });
+      if (!filtered.length) {
+        list.innerHTML = `<div class="muted" style="padding:28px;text-align:center;">Chưa có video nào trong mục này. Lấy từ Google Sheet hoặc dán link ở cột bên trái!</div>`;
+        return;
+      }
+      list.innerHTML = filtered.slice().reverse().map(j => {
+        const jid = j.job_id || j.video_id;
+        const genThumbFile = thumbBasename(j.thumb_path);
+        const thumb = genThumbFile
+          ? `/api/thumbnails/${encodeURIComponent(genThumbFile)}`
+          : `https://i.ytimg.com/vi/${encodeURIComponent(j.video_id)}/mqdefault.jpg`;
+        const modeLabel = j.mode === "episode" ? `Tập ${j.part_num}/${j.total_parts}`
+                        : j.mode === "series_5parts" ? "Chuỗi 5 tập"
+                        : `${j.target_minutes || 10} phút`;
+        const stLbl = STATUS_VN[j.status] || j.status;
+        const doneFlag = isDoneStatus(j.status);
+        const sheetBadge = doneFlag
+          ? (j.sheet_synced
+              ? `<span class="tag sheet-ok">☑ Đã tích Sheet</span>`
+              : `<span class="tag" title="Bấm 'Đồng bộ tích' để ghi dấu tích lên Google Sheet">Chưa tích Sheet</span>`)
+          : "";
+        const thumbBtn = genThumbFile
+          ? `<button class="btn-sm" onclick="openThumb('${esc(genThumbFile)}')">🖼 Xem Thumb</button>` : "";
+        const srtFile = thumbBasename(j.vi_srt_path);
+        const srtBtn = srtFile
+          ? `<a class="btn-link btn-sm" href="/api/media/${encodeURIComponent(srtFile)}" download>📄 Sub .srt</a>` : "";
+        const proofBtn = j.proof_screenshot
+          ? `<button class="btn-sm" onclick="openProof('${esc(j.proof_screenshot)}')">📸 Xác nhận</button>` : "";
+        const retryBtn = j.status === "failed"
+          ? `<button class="btn-sm" onclick="retryJob('${esc(jid)}')">↻ Thử lại</button>` : "";
+        const delBtn = j.status !== "rendering"
+          ? `<button class="btn-sm btn-danger" onclick="deleteJob('${esc(jid)}')">Xóa</button>` : "";
+
+        return `
+          <div class="job-card">
+            <img class="job-thumb" src="${thumb}" alt="thumb" loading="lazy" ${genThumbFile ? `style="cursor:pointer" onclick="openThumb('${esc(genThumbFile)}')"` : ""} />
+            <div>
+              <div class="job-title">${esc(j.title || j.url)}</div>
+              <div class="job-meta">
+                <span class="tag ${esc(doneFlag ? "done" : j.status)}">${esc(stLbl)}</span>
+                ${sheetBadge}
+                <span class="tag">${esc(modeLabel)} • ${esc(j.aspect_ratio || "16:9")}</span>
+                ${j.dub_applied ? `<span class="tag new">🇻🇳 Sub Việt + Voice</span>` : ""}
+                ${genThumbFile ? `<span class="tag new">✨ Thumb đầu video</span>` : (j.thumb_enabled ? `<span class="tag">Thumb: ${esc(j.thumb_style || "vivid")}</span>` : "")}
+                ${j.scheduled_at ? `<span class="tag slot">📅 ${esc(j.scheduled_at)}</span>` : ""}
+                ${j.capcut_draft ? `<span class="tag">CapCut: ${esc(j.capcut_draft)}</span>` : ""}
+              </div>
+              ${j.error ? `<div class="job-err">⚠ ${esc(j.error)}</div>` : ""}
+            </div>
+            <div class="job-btns">${thumbBtn}${srtBtn}${proofBtn}${retryBtn}${delBtn}</div>
+          </div>`;
+      }).join("");
+    }
+
+    async function refreshState() {
+      try {
+        const res = await fetch("/api/state");
+        const data = await res.json();
+        lastState = data;
+
+        const fb = data.settings.facebook;
+        document.getElementById("pillPage").innerHTML = `Fanpage: <strong>${esc(fb.page_name)}</strong>`;
+        document.getElementById("pillSlot").innerHTML = `Slot tiếp: <strong>${esc(data.next_slot || "Đã kín 28 ngày")}</strong>`;
+        document.getElementById("lblPostTime").textContent = fb.daily_post_time;
+
+        const fbDot = document.getElementById("fbDot");
+        const fbText = document.getElementById("fbText");
+        fbDot.className = "dot " + (data.fb_session_saved ? "ok" : "err");
+        fbText.textContent = data.fb_session_saved ? "Phiên FB: Sẵn sàng" : "Chưa đăng nhập FB";
+
+        if (!initialized) {
+          document.getElementById("promptBox").value = data.default_prompt || "";
+          document.getElementById("optCapcut").checked = !!data.settings.capcut.enabled;
+          const tcfg = data.settings.thumbnail || {};
+          document.getElementById("optThumb").checked = tcfg.enabled !== false;
+          if (tcfg.source) document.getElementById("thumbSource").value = tcfg.source;
+          if (tcfg.style) document.getElementById("thumbStyle").value = tcfg.style;
+          if (tcfg.duration_sec) {
+            const dSel = document.getElementById("thumbDuration");
+            const valStr = String(tcfg.duration_sec);
+            if ([...dSel.options].some(o => o.value === valStr)) dSel.value = valStr;
+          }
+          toggleThumbOptions();
+          const dcfg = data.settings.dubbing || {};
+          if (dcfg.mode) {
+            document.getElementById("optDubMode").value = dcfg.mode;
+            if (dcfg.mode !== "off") document.getElementById("dubStandaloneMode").value = dcfg.mode;
+          }
+          if (dcfg.voice) {
+            document.getElementById("optDubVoice").value = dcfg.voice;
+            document.getElementById("dubStandaloneVoice").value = dcfg.voice;
+          }
+          if (dcfg.voice_rate) {
+            const rSel = document.getElementById("optDubRate");
+            if ([...rSel.options].some(o => o.value === dcfg.voice_rate)) {
+              rSel.value = dcfg.voice_rate;
+              document.getElementById("dubStandaloneRate").value = dcfg.voice_rate;
+            }
+          }
+          if (dcfg.orig_audio_volume !== undefined) {
+            const vStr = String(dcfg.orig_audio_volume);
+            const vSel = document.getElementById("optDubOrigVol");
+            if ([...vSel.options].some(o => o.value === vStr)) {
+              vSel.value = vStr;
+              document.getElementById("dubStandaloneOrigVol").value = vStr;
+            }
+          }
+          document.getElementById("optDubBurn").checked = dcfg.burn_subtitles !== false;
+          document.getElementById("dubStandaloneBurn").checked = dcfg.burn_subtitles !== false;
+          document.getElementById("dubStandaloneTranslateTitle").checked = dcfg.translate_title !== false;
+          document.getElementById("dubStandaloneWhisper").checked = !!dcfg.whisper_fallback;
+          toggleDubOptions();
+          const gs = data.settings.google_sheet || {};
+          if (gs.url) {
+            document.getElementById("sheetUrlInput").value = gs.url;
+            document.getElementById("btnOpenSheet").href = gs.url;
+          }
+          if (gs.default_batch_size) {
+            document.getElementById("sheetBatchLimit").value = gs.default_batch_size;
+          }
+          initialized = true;
+          if (window.location.hash === "#dub") switchSource("dub");
+          loadSheetPreview();
+          refreshDubJobs();
+        }
+
+        const jobs = data.jobs || [];
+        document.getElementById("stQueued").textContent = jobs.filter(j => j.status === "queued" || j.status === "rendering").length;
+        document.getElementById("stReady").textContent = jobs.filter(j => j.status === "rendered").length;
+        document.getElementById("stScheduled").textContent = jobs.filter(j => isDoneStatus(j.status)).length;
+        document.getElementById("stFailed").textContent = jobs.filter(j => j.status === "failed").length;
+        updateWebhookBar(Boolean(data.settings.google_sheet && data.settings.google_sheet.webhook_url));
+
+        const r = data.runner;
+        const banner = document.getElementById("runnerBanner");
+        banner.classList.toggle("active", !!r.running);
+        document.getElementById("btnStartQueue").disabled = !!r.running;
+        if (r.running) {
+          document.getElementById("runnerDetail").textContent = `Đang xử lý: ${r.current_job || "..."} (${r.current_stage})`;
+        }
+
+        renderJobs(jobs);
+        const lb = document.getElementById("logBox");
+        if (r.logs && r.logs.length) {
+          const atBottom = lb.scrollHeight - lb.scrollTop - lb.clientHeight < 40;
+          lb.textContent = r.logs.join("\n");
+          if (atBottom) lb.scrollTop = lb.scrollHeight;
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function addLinks(startNow) {
+      const linksText = document.getElementById("linksInput").value.trim();
+      if (!linksText) { showToast("Hãy dán ít nhất 1 link YouTube!", true); return; }
+      const res = await fetch("/api/jobs/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          links_text: linksText,
+          mode: currentMode,
+          aspect_ratio: document.getElementById("aspectRatio").value,
+          target_minutes: parseInt(document.getElementById("targetMinutes").value || "10", 10),
+          create_capcut: document.getElementById("optCapcut").checked,
+          auto_schedule: document.getElementById("optSchedule").checked,
+          custom_prompt: document.getElementById("promptBox").value,
+          thumb_enabled: document.getElementById("optThumb").checked,
+          thumb_source: document.getElementById("thumbSource").value,
+          thumb_style: document.getElementById("thumbStyle").value,
+          thumb_duration_sec: parseFloat(document.getElementById("thumbDuration").value || "0.8"),
+          dub_mode: document.getElementById("optDubMode").value,
+          dub_voice: document.getElementById("optDubVoice").value,
+          dub_voice_rate: document.getElementById("optDubRate").value,
+          dub_orig_volume: parseFloat(document.getElementById("optDubOrigVol").value || "0.22"),
+          dub_burn_sub: document.getElementById("optDubBurn").checked,
+          start_immediately: startNow,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.detail || "Không thể thêm link", true); return; }
+      document.getElementById("linksInput").value = "";
+      document.getElementById("linkCount").textContent = "0 link";
+      showToast(`Đã thêm ${data.added_count} link` + (data.skipped_duplicates ? ` (bỏ qua ${data.skipped_duplicates} trùng)` : "") + (startNow ? " và bắt đầu chạy!" : "!"));
+      refreshState();
+    }
+
+    async function startRunner() {
+      await fetch("/api/runner/start", { method: "POST" });
+      showToast("Đã khởi động luồng chạy hàng đợi!");
+      refreshState();
+    }
+
+    async function stopRunner() {
+      await fetch("/api/runner/stop", { method: "POST" });
+      showToast("Đang dừng sau khi xong bước hiện tại...");
+      refreshState();
+    }
+
+    async function retryJob(id) {
+      await fetch(`/api/jobs/${encodeURIComponent(id)}/retry`, { method: "POST" });
+      showToast(`Đã đưa lại ${id} vào hàng đợi.`);
+      refreshState();
+    }
+
+    async function deleteJob(id) {
+      await fetch(`/api/jobs/${encodeURIComponent(id)}`, { method: "DELETE" });
+      showToast(`Đã xóa ${id}.`);
+      refreshState();
+      loadSheetPreview();
+    }
+
+    async function triggerFbLogin() {
+      const res = await fetch("/api/facebook/login", { method: "POST" });
+      const data = await res.json();
+      showToast(data.message || "Đã mở Chrome đăng nhập Facebook.");
+    }
+
+    function openSettings() {
+      if (!lastState) return;
+      const cfg = lastState.settings;
+      document.getElementById("setSheetUrl").value = (cfg.google_sheet && cfg.google_sheet.url) || "";
+      document.getElementById("setWebhookUrl").value = (cfg.google_sheet && cfg.google_sheet.webhook_url) || "";
+      document.getElementById("setAssetId").value = cfg.facebook.asset_id;
+      document.getElementById("setPageName").value = cfg.facebook.page_name;
+      document.getElementById("setPostTime").value = cfg.facebook.daily_post_time;
+      document.getElementById("setCrf").value = cfg.video.crf;
+      document.getElementById("setCapcut").checked = !!cfg.capcut.enabled;
+      const tcfg = cfg.thumbnail || {};
+      document.getElementById("setThumbEnabled").checked = tcfg.enabled !== false;
+      document.getElementById("setThumbZoom").checked = tcfg.zoom_effect !== false;
+      document.getElementById("setThumbSource").value = tcfg.source || "auto";
+      document.getElementById("setThumbStyle").value = tcfg.style || "vivid";
+      document.getElementById("setThumbDur").value = tcfg.duration_sec ?? 0.8;
+      const dcfg = cfg.dubbing || {};
+      document.getElementById("setDubMode").value = dcfg.mode || "auto_en";
+      document.getElementById("setDubVoice").value = dcfg.voice || "vi-VN-HoaiMyNeural";
+      document.getElementById("setDubOrigVol").value = dcfg.orig_audio_volume ?? 0.22;
+      document.getElementById("setDubBurn").checked = dcfg.burn_subtitles !== false;
+      document.getElementById("setDubTranslateTitle").checked = dcfg.translate_title !== false;
+      document.getElementById("setDubWhisper").checked = !!dcfg.whisper_fallback;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    async function saveSettings() {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          google_sheet_url: document.getElementById("setSheetUrl").value,
+          google_sheet_webhook_url: document.getElementById("setWebhookUrl").value,
+          asset_id: document.getElementById("setAssetId").value,
+          page_name: document.getElementById("setPageName").value,
+          daily_post_time: document.getElementById("setPostTime").value,
+          crf: parseInt(document.getElementById("setCrf").value, 10),
+          capcut_enabled: document.getElementById("setCapcut").checked,
+          thumb_enabled: document.getElementById("setThumbEnabled").checked,
+          thumb_zoom_effect: document.getElementById("setThumbZoom").checked,
+          thumb_source: document.getElementById("setThumbSource").value,
+          thumb_style: document.getElementById("setThumbStyle").value,
+          thumb_duration_sec: parseFloat(document.getElementById("setThumbDur").value || "0.8"),
+          dub_mode: document.getElementById("setDubMode").value,
+          dub_voice: document.getElementById("setDubVoice").value,
+          dub_orig_volume: parseFloat(document.getElementById("setDubOrigVol").value || "0.22"),
+          dub_burn_subtitles: document.getElementById("setDubBurn").checked,
+          dub_translate_title: document.getElementById("setDubTranslateTitle").checked,
+          dub_whisper_fallback: document.getElementById("setDubWhisper").checked,
+        }),
+      });
+      if (!res.ok) { showToast("Lỗi lưu cấu hình! Kiểm tra lại link Google Sheet / Asset ID.", true); return; }
+      const d = await res.json();
+      if (d.settings.google_sheet && d.settings.google_sheet.url) {
+        document.getElementById("sheetUrlInput").value = d.settings.google_sheet.url;
+      }
+      closeModal("settingsModal");
+      showToast("Đã lưu cấu hình!");
+      await refreshState();
+      await loadSheetPreview();
+    }
+
+    function updateWebhookBar(configured) {
+      const bar = document.getElementById("webhookBar");
+      const txt = document.getElementById("webhookStatusText");
+      const btnSync = document.getElementById("btnSyncDoneSheet");
+      const btnSetup = document.getElementById("btnSetupWebhook");
+      if (!bar) return;
+      bar.classList.toggle("ready", configured);
+      bar.classList.toggle("warn", !configured);
+      if (configured) {
+        txt.innerHTML = `<strong style="color:var(--accent)">✓ Tự tích ☑ Google Sheet: Đã bật</strong>`;
+        btnSync.style.display = "inline-flex";
+        btnSetup.textContent = "⚙ Webhook";
+      } else {
+        txt.innerHTML = `<span style="color:#fde68a">⚠ Chưa bật tự đánh tích cột <strong>đã xong</strong> trên Sheet</span>`;
+        btnSync.style.display = "none";
+        btnSetup.textContent = "⚡ Cài tự tích Sheet (30s)";
+      }
+    }
+
+    async function openWebhookModal() {
+      const gs = (lastState && lastState.settings && lastState.settings.google_sheet) || {};
+      document.getElementById("webhookUrlInput").value = gs.webhook_url || "";
+      document.getElementById("whSheetLink").href = gs.url || document.getElementById("sheetUrlInput").value || "#";
+      document.getElementById("webhookTestMsg").textContent = "";
+      document.getElementById("webhookModal").classList.add("open");
+      try {
+        const res = await fetch("/api/sheets/apps-script");
+        const data = await res.json();
+        document.getElementById("appsScriptCode").value = data.code || "Không tải được mã Apps Script.";
+      } catch (e) {
+        document.getElementById("appsScriptCode").value = "Lỗi tải mã Apps Script: " + e.message;
+      }
+    }
+
+    async function copyAppsScript() {
+      const code = document.getElementById("appsScriptCode").value;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast("Đã copy toàn bộ mã Apps Script!");
+      } catch (e) {
+        const box = document.getElementById("appsScriptCode");
+        box.select();
+        document.execCommand("copy");
+        showToast("Đã copy mã Apps Script!");
+      }
+    }
+
+    async function testAndSaveWebhook() {
+      const url = document.getElementById("webhookUrlInput").value.trim();
+      const msgEl = document.getElementById("webhookTestMsg");
+      const btn = document.getElementById("btnTestWebhook");
+      if (!url) {
+        msgEl.innerHTML = `<span style="color:#fda4af">⚠ Hãy dán link Web App (https://script.google.com/macros/s/.../exec) trước.</span>`;
+        return;
+      }
+      btn.disabled = true;
+      msgEl.textContent = "Đang kết nối & tự tạo cột 'đã xong' + 'lịch đăng FB' trên Google Sheet...";
+      try {
+        const res = await fetch("/api/sheets/test-webhook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ webhook_url: url }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.innerHTML = `<span style="color:#fda4af">⚠ Lỗi: ${esc(data.detail || "Không kết nối được Webhook")}</span>`;
+          showToast(data.detail || "Test Webhook thất bại", true);
+        } else {
+          msgEl.innerHTML = `<span style="color:var(--accent)">✓ Kết nối thành công! Đã sẵn sàng cột tích 'đã xong' (cột ${esc(data.done_col)}) & 'lịch đăng FB' (cột ${esc(data.sched_col)}) trên sheet '${esc(data.sheet_name || "")}'.</span>`;
+          showToast("Đã bật tự đánh tích ☑ trên Google Sheet!");
+          await refreshState();
+          await loadSheetPreview();
+        }
+      } catch (e) {
+        msgEl.innerHTML = `<span style="color:#fda4af">⚠ Lỗi kết nối: ${esc(e.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function syncDoneToSheet() {
+      try {
+        const res = await fetch("/api/sheets/sync-done", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Không thể đồng bộ dấu tích", true);
+          return;
+        }
+        if (data.total_checked === 0) {
+          showToast("Tất cả các video đã xong đều đã được đánh tích trên Google Sheet!");
+        } else {
+          showToast(`Đã đánh tích ☑ lên Google Sheet cho ${data.synced}/${data.total_checked} video đã xong!`);
+        }
+        await refreshState();
+        await loadSheetPreview();
+      } catch (e) {
+        showToast("Lỗi đồng bộ: " + e.message, true);
+      }
+    }
+
+    function openProof(filename) {
+      document.getElementById("proofModalTitle").textContent = "📸 Ảnh chụp xác nhận lên lịch Meta Business Suite";
+      document.getElementById("proofImg").src = `/api/logs/screenshots/${encodeURIComponent(filename)}`;
+      document.getElementById("proofModal").classList.add("open");
+    }
+
+    function openThumb(filename) {
+      document.getElementById("proofModalTitle").textContent = "✨ Ảnh Thumbnail nổi bật chèn đầu video";
+      document.getElementById("proofImg").src = `/api/thumbnails/${encodeURIComponent(filename)}`;
+      document.getElementById("proofModal").classList.add("open");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    async function inspectDubUrl() {
+      const url = document.getElementById("dubUrlInput").value.trim();
+      const box = document.getElementById("dubInspectBox");
+      const btn = document.getElementById("btnInspectDub");
+      if (!url) { showToast("Hãy dán link YouTube trước!", true); return; }
+      btn.disabled = true;
+      box.style.display = "block";
+      box.className = "dub-inspect-box";
+      box.innerHTML = `<span class="muted">Đang quét phụ đề trên YouTube...</span>`;
+      try {
+        const res = await fetch("/api/dub/inspect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          box.innerHTML = `<span style="color:#fda4af">⚠ ${esc(d.detail || "Không kiểm tra được link")}</span>`;
+          return;
+        }
+        box.className = "dub-inspect-box " + (d.is_english_sub ? "en" : "non-en");
+        const mins = d.duration ? `${(d.duration / 60).toFixed(1)} phút` : "";
+        const badge = d.is_english_sub
+          ? `<span class="tag new">🇺🇸 LINK SUB MỸ (${esc(d.source_lang || "en")}) → Sẵn sàng chuyển Sub Việt + Voice</span>`
+          : `<span class="tag slot">⚪ ${esc(d.reason || "Không phải link sub Mỹ")}</span>`;
+        box.innerHTML = `
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${esc(d.thumbnail)}" style="width:74px; height:42px; object-fit:cover; border-radius:6px;" />
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(d.title)}</div>
+              <div class="muted" style="font-size:11px; margin-top:2px;">${esc(d.video_id)} ${mins ? "• " + esc(mins) : ""}</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;">${badge}</div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<span style="color:#fda4af">⚠ Lỗi kết nối: ${esc(e.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function startStandaloneDub() {
+      const url = document.getElementById("dubUrlInput").value.trim();
+      if (!url) { showToast("Hãy dán link YouTube trước!", true); return; }
+      const btn = document.getElementById("btnStartDub");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/dub/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            mode: document.getElementById("dubStandaloneMode").value,
+            voice: document.getElementById("dubStandaloneVoice").value,
+            voice_rate: document.getElementById("dubStandaloneRate").value,
+            orig_audio_volume: parseFloat(document.getElementById("dubStandaloneOrigVol").value || "0.22"),
+            burn_subtitles: document.getElementById("dubStandaloneBurn").checked,
+            translate_title: document.getElementById("dubStandaloneTranslateTitle").checked,
+            whisper_fallback: document.getElementById("dubStandaloneWhisper").checked,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) { showToast(d.detail || "Không thể khởi chạy chuyển Sub Việt + Voice", true); return; }
+        showToast("Đã bắt đầu chuyển Sub Mỹ → Sub Việt + Voice!");
+        await refreshDubJobs();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteDubJob(dubId) {
+      await fetch(`/api/dub/jobs/${encodeURIComponent(dubId)}`, { method: "DELETE" });
+      refreshDubJobs();
+    }
+
+    async function refreshDubJobs() {
+      try {
+        const res = await fetch("/api/dub/jobs");
+        const data = await res.json();
+        const list = document.getElementById("dubJobsList");
+        const jobs = data.jobs || [];
+        if (!jobs.length) {
+          list.innerHTML = `<div class="muted" style="padding:14px; text-align:center;">Chưa có video nào được chuyển đổi.</div>`;
+          return;
+        }
+        const statusMap = {
+          running: ["rendering", "⏳ Đang xử lý"],
+          done: ["done", "✓ Xong Sub Việt + Voice"],
+          skipped: ["queued", "⏭ Đã bỏ qua"],
+          failed: ["failed", "⚠ Lỗi"],
+        };
+        list.innerHTML = jobs.map(j => {
+          const [cls, lbl] = statusMap[j.status] || ["queued", j.status];
+          const mp4 = thumbBasename(j.output_mp4);
+          const srt = thumbBasename(j.vi_srt);
+          const mp3 = thumbBasename(j.vi_voice_mp3);
+          const lastLog = (j.logs && j.logs.length) ? j.logs[j.logs.length - 1] : "";
+          return `
+            <div class="dub-card">
+              <div class="dub-card-head">
+                <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(j.title_vi || j.title || j.video_id)}</strong>
+                <span class="tag ${cls}">${lbl}</span>
+              </div>
+              <div class="muted" style="font-size:11.2px;">
+                ${esc(j.voice || "")} ${j.cue_count ? `• ${j.cue_count} câu sub` : ""} ${j.reason ? `• ${esc(j.reason)}` : ""}
+              </div>
+              ${j.status === "running" && lastLog ? `<div class="muted" style="font-size:11px; color:#93c5fd; margin-top:4px;">${esc(lastLog)}</div>` : ""}
+              ${j.error ? `<div class="job-err">⚠ ${esc(j.error)}</div>` : ""}
+              <div class="dub-card-links">
+                ${mp4 ? `<a class="btn-link btn-sm" href="/api/media/${encodeURIComponent(mp4)}" download>⬇ Video MP4</a>` : ""}
+                ${srt ? `<a class="btn-link btn-sm" href="/api/media/${encodeURIComponent(srt)}" download>📄 Sub .vi.srt</a>` : ""}
+                ${mp3 ? `<a class="btn-link btn-sm" href="/api/media/${encodeURIComponent(mp3)}" download>🔊 Voice .mp3</a>` : ""}
+                ${j.status !== "running" ? `<button class="btn-sm btn-danger" onclick="deleteDubJob('${esc(j.dub_id)}')">Xóa</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    refreshState();
+    setInterval(() => {
+      refreshState();
+      if (currentSource === "dub") refreshDubJobs();
+    }, 2500);
+  </script>
+</body>
+</html>
